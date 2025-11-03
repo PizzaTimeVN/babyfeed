@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo Dõi Bú Sữa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 32px;
+            padding: 48px 36px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 15px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .stats {
+            margin-bottom: 48px;
+        }
+
+        .stat-item {
+            padding: 28px 24px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            background: #fafafa;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .stat-item:hover {
+            border-color: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .stat-item.highlight {
+            background: #1a1a1a;
+            padding: 40px 24px;
+            border: none;
+        }
+
+        .stat-item.highlight .stat-label {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .stat-item.highlight .stat-value {
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1;
+        }
+
+        .stat-value.medium {
+            font-size: 40px;
+            font-weight: 700;
+        }
+
+        .stat-value.time {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat-grid .stat-item {
+            margin-bottom: 0;
+        }
+
+        .action-button {
+            width: 100%;
+            height: 72px;
+            background: #ff3b30;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 24px rgba(255, 59, 48, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-button:hover {
+            background: #e62e24;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(255, 59, 48, 0.45);
+        }
+
+        .action-button:active {
+            transform: translateY(-2px);
+        }
+
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 16px;
+        }
+
+        .error {
+            background: #ff3b30;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 14px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(255, 59, 48, 0.3);
+        }
+
+        .config-note {
+            margin-top: 24px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.7;
+            border-left: 4px solid #1a1a1a;
+        }
+
+        .config-note code {
+            background: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .config-note strong {
+            color: #1a1a1a;
+            font-size: 14px;
+        }
+
+        .config-note {
+            margin-top: 24px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.7;
+            border-left: 4px solid #1a1a1a;
+        }
+
+        .config-note code {
+            background: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .config-note strong {
+            color: #1a1a1a;
+            font-size: 14px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .stat-item.highlight {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍼 Bú Sữa</h1>
+            <p id="currentDate"></p>
+        </div>
+
+        <div id="errorMessage" class="error" style="display: none;"></div>
+
+        <div id="app">
+            <div class="loading">⏳ Đang tải dữ liệu...</div>
+        </div>
+
+
+    </div>
+
+    <script>
+        // Cấu hình Supabase - THAY ĐỔI THÔNG TIN NÀY
+        const SUPABASE_URL = 'https://gabsraskrpmkqnjwhblz.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdhYnNyYXNrcnBta3FuandoYmx6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIxNTM5NDEsImV4cCI6MjA3NzcyOTk0MX0.LgM9D8nbnASOMjBgLeKiskWpb5JRwgtwvsprT22igZ8';
+
+        class FeedingTracker {
+            constructor() {
+                this.data = [];
+                this.init();
+            }
+
+            async init() {
+                this.updateCurrentDate();
+                setInterval(() => this.updateCurrentDate(), 60000);
+                
+                await this.loadData();
+                this.render();
+                setInterval(() => this.render(), 30000);
+            }
+
+            updateCurrentDate() {
+                const date = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('currentDate').textContent = 
+                    date.toLocaleDateString('vi-VN', options);
+            }
+
+            async loadData() {
+                try {
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/feeding_records?select=*&order=timestamp.desc`, {
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        }
+                    });
+
+                    if (!response.ok) throw new Error('Không thể tải dữ liệu');
+                    
+                    this.data = await response.json();
+                } catch (error) {
+                    this.showError('⚠️ Lỗi kết nối Supabase. Vui lòng kiểm tra cấu hình.');
+                    console.error(error);
+                }
+            }
+
+            async addFeeding() {
+                const button = document.querySelector('.action-button');
+                button.disabled = true;
+                button.textContent = 'Đang lưu...';
+                
+                const now = new Date().toISOString();
+                
+                try {
+                    const response = await fetch(`${SUPABASE_URL}/rest/v1/feeding_records`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_KEY,
+                            'Authorization': `Bearer ${SUPABASE_KEY}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=representation'
+                        },
+                        body: JSON.stringify({
+                            timestamp: now
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Không thể lưu dữ liệu');
+                    
+                    await this.loadData();
+                    this.render();
+                    this.hideError();
+                } catch (error) {
+                    this.showError('⚠️ Không thể lưu dữ liệu. Vui lòng thử lại.');
+                    console.error(error);
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Đã bú xong';
+                }
+            }
+
+            getTodayCount() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                return this.data.filter(record => {
+                    const recordDate = new Date(record.timestamp);
+                    recordDate.setHours(0, 0, 0, 0);
+                    return recordDate.getTime() === today.getTime();
+                }).length;
+            }
+
+            getLastFeedingTime() {
+                if (this.data.length === 0) return null;
+                return new Date(this.data[0].timestamp);
+            }
+
+            getNextFeedingTime() {
+                const lastTime = this.getLastFeedingTime();
+                if (!lastTime) return null;
+                
+                const nextTime = new Date(lastTime);
+                nextTime.setHours(nextTime.getHours() + 4);
+                return nextTime;
+            }
+
+            formatTime(date) {
+                if (!date) return '--:--';
+                return date.toLocaleTimeString('vi-VN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: false
+                });
+            }
+
+            showError(message) {
+                const errorEl = document.getElementById('errorMessage');
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            }
+
+            hideError() {
+                document.getElementById('errorMessage').style.display = 'none';
+            }
+
+            render() {
+                const todayCount = this.getTodayCount();
+                const lastTime = this.getLastFeedingTime();
+                const nextTime = this.getNextFeedingTime();
+
+                document.getElementById('app').innerHTML = `
+                    <div class="stats">
+                        <div class="stat-item highlight">
+                            <div class="stat-label">⏰ Lần bú gần nhất</div>
+                            <div class="stat-value medium">${this.formatTime(lastTime)}</div>
+                        </div>
+                        <div class="stat-grid">
+                            <div class="stat-item">
+                                <div class="stat-label">📊 Hôm nay</div>
+                                <div class="stat-value">${todayCount}</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">⏭️ Lần sau</div>
+                                <div class="stat-value time">${this.formatTime(nextTime)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="action-button" onclick="tracker.addFeeding()">
+                        ✓ Đã bú xong
+                    </button>
+                `;
+            }
+        }
+
+        const tracker = new FeedingTracker();
+    </script>
+</body>
+</html>
