@@ -121,7 +121,7 @@
         .action-button {
             width: 100%;
             height: 72px;
-            background: #ff3b30;
+            background: #ff6b6b;
             color: white;
             border: none;
             border-radius: 20px;
@@ -129,15 +129,15 @@
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 8px 24px rgba(255, 59, 48, 0.35);
+            box-shadow: 0 8px 24px rgba(255,107,107,0.35);
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .action-button:hover {
-            background: #e62e24;
+            background: #ff5252;
             transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(255, 59, 48, 0.45);
+            box-shadow: 0 12px 32px rgba(255,107,107,0.45);
         }
 
         .action-button:active {
@@ -230,6 +230,126 @@
 
         .stat-item.highlight {
             animation: pulse 2s ease-in-out infinite;
+        }
+        .input-group {
+    margin-bottom: 24px;
+}
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            height: 64px;
+            border: 2px solid #f0f0f0;
+            border-radius: 20px;
+            padding: 0 24px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: white;
+        }
+
+        .chart-container {
+            margin-top: 48px;
+            padding: 32px 24px;
+            background: #fafafa;
+            border-radius: 20px;
+        }
+
+        .chart-title {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 200px;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            height: 100%;            /* << quan trọng */
+            justify-content: flex-end; /* << quan trọng */
+        }
+
+
+        .bar {
+            width: 100%;
+            background: #2E8B57;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+            position: relative;
+            min-height: 4px;
+        }
+
+        .bar:hover {
+            background: #ff6b6b;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: 700;
+            color: #2E8B57;
+            white-space: nowrap;
+        }
+
+        .bar-label {
+            font-size: 11px;
+            color: #999;
+            font-weight: 600;
+            text-align: center;
+        }
+        .chart-container {
+            margin-bottom: 48px;
+            padding: 32px 24px;
+            background: #fafafa;
+            border-radius: 20px;
+        }
+
+        /* Màu xanh lá */
+        .stat-item.total-milk {
+            background: #E9F8EF;
+            border: 1px solid #CBEFDD;
+        }
+
+
+        .stat-item.total-milk .stat-label {
+            color: #5FAF7A;
+        }
+
+        .stat-item.total-milk .stat-value {
+            color: #2E8B57;
         }
     </style>
 </head>
@@ -350,7 +470,7 @@
                 if (!lastTime) return null;
                 
                 const nextTime = new Date(lastTime);
-                nextTime.setHours(nextTime.getHours() + 4);
+                nextTime.setHours(nextTime.getHours() + 3);
                 return nextTime;
             }
 
@@ -373,34 +493,164 @@
                 document.getElementById('errorMessage').style.display = 'none';
             }
 
-            render() {
-                const todayCount = this.getTodayCount();
-                const lastTime = this.getLastFeedingTime();
-                const nextTime = this.getNextFeedingTime();
+            getTodayTotalMl() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const todayRecords = this.data.filter(record => {
+                    const recordDate = new Date(record.timestamp);
+                    recordDate.setHours(0, 0, 0, 0);
+                    return recordDate.getTime() === today.getTime();
+                });
 
-                document.getElementById('app').innerHTML = `
-                    <div class="stats">
-                        <div class="stat-item highlight">
-                            <div class="stat-label">⏰ Lần bú gần nhất</div>
-                            <div class="stat-value medium">${this.formatTime(lastTime)}</div>
+                return todayRecords.reduce((sum, record) => sum + (record.amount_ml || 0), 0);
+            }
+
+            getWeeklyData() {
+                const data = [];
+                const today = new Date();
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    date.setHours(0, 0, 0, 0);
+                    
+                    const dayRecords = this.data.filter(record => {
+                        const recordDate = new Date(record.timestamp);
+                        recordDate.setHours(0, 0, 0, 0);
+                        return recordDate.getTime() === date.getTime();
+                    });
+                    
+                    const total = dayRecords.reduce((sum, record) => sum + (record.amount_ml || 0), 0);
+                    
+                    data.push({
+                        date: date,
+                        label: date.toLocaleDateString('vi-VN', { weekday: 'short' }),
+                        total: total
+                    });
+                }
+                
+                return data;
+            }
+
+            renderChart() {
+                const weeklyData = this.getWeeklyData();
+                const rawMax = Math.max(...weeklyData.map(d => d.total), 1);
+                const maxValue = Math.ceil(rawMax * 1.2);
+
+                
+                const bars = weeklyData.map(day => {
+                    const heightPercent = day.total > 0 ? (day.total / maxValue * 100) : 2;
+                    return `
+                        <div class="chart-bar">
+                            <div class="bar" style="height: ${heightPercent}%">
+                                ${day.total > 0 ? `<div class="bar-value">${day.total}</div>` : ''}
+                            </div>
+                            <div class="bar-label">${day.label}</div>
                         </div>
-                        <div class="stat-grid">
-                            <div class="stat-item">
-                                <div class="stat-label">📊 Hôm nay</div>
-                                <div class="stat-value">${todayCount}</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-label">⏭️ Lần sau</div>
-                                <div class="stat-value time">${this.formatTime(nextTime)}</div>
-                            </div>
+                    `;
+                }).join('');
+                
+                return `
+                    <div class="chart-container">
+                        <div class="chart-title">📈 Lượng sữa 7 ngày (ml)</div>
+                        <div class="chart">
+                            ${bars}
                         </div>
                     </div>
-                    <button class="action-button" onclick="tracker.addFeeding()">
-                        ✓ Đã bú xong
-                    </button>
                 `;
             }
+
+     render() {
+            const todayCount = this.getTodayCount();
+            const lastTime = this.getLastFeedingTime();
+            const nextTime = this.getNextFeedingTime();
+
+            document.getElementById('app').innerHTML = `
+                ${this.renderChart()}
+                
+                <div class="stats">
+                    <div class="stat-item highlight">
+                        <div class="stat-label">⏰ Lần bú gần nhất</div>
+                        <div class="stat-value medium">${this.formatTime(lastTime)}</div>
+                    </div>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">⏭️ Lần sau</div>
+                            <div class="stat-value time">${this.formatTime(nextTime)}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">📊 Số lần</div>
+                            <div class="stat-value">${todayCount}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-item total-milk">
+                        <div class="stat-label">🍼 Tổng lượng sữa hôm nay</div>
+                        <div class="stat-value medium">${this.getTodayTotalMl()} <span style="font-size: 24px; opacity: 0.9;">ml</span></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="milkAmount">💧 Lượng sữa lần này (ml)</label>
+                    <input type="number" id="milkAmount" placeholder="Nhập số ml..." min="0" step="10" value="120">
+                </div>
+                
+                <button class="action-button" onclick="tracker.addFeeding()">
+                    ✓ Đã bú xong
+                </button>
+            `;
         }
+
+            async addFeeding() {
+            const button = document.querySelector('.action-button');
+            const input = document.getElementById('milkAmount');
+            const amount = parseInt(input.value) || 0;
+            
+            if (amount <= 0) {
+                this.showError('⚠️ Vui lòng nhập lượng sữa hợp lệ.');
+                return;
+            }
+            
+            button.disabled = true;
+            button.textContent = 'Đang lưu...';
+            
+            const now = new Date().toISOString();
+            
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/feeding_records`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify({
+                        timestamp: now,
+                        amount_ml: amount
+                    })
+                });
+
+                if (!response.ok) throw new Error('Không thể lưu dữ liệu');
+                
+                await this.loadData();
+                this.render();
+                this.hideError();
+            } catch (error) {
+                this.showError('⚠️ Không thể lưu dữ liệu. Vui lòng thử lại.');
+                console.error(error);
+            } finally {
+                button.disabled = false;
+                button.textContent = '✓ Đã bú xong';
+            }
+        }
+
+        
+        }
+
+        
 
         const tracker = new FeedingTracker();
     </script>
